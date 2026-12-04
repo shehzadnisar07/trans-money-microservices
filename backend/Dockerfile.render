@@ -1,0 +1,17 @@
+# Parameterized Dockerfile for deploying any TransMoney microservice on Render.com (Free 512 MB tier)
+FROM eclipse-temurin:25-jdk AS builder
+ARG SERVICE_NAME
+WORKDIR /build
+
+COPY ${SERVICE_NAME} ./service
+WORKDIR /build/service
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -B clean package -DskipTests
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=builder /build/service/target/*.jar ./app.jar
+
+# Keep JVM memory within Render's 512 MB free tier limit
+ENV JAVA_TOOL_OPTIONS="-Xms128m -Xmx320m -XX:+UseSerialGC"
+
+CMD ["java", "-jar", "/app/app.jar"]

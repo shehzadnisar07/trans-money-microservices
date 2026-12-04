@@ -1,0 +1,44 @@
+# Multi-stage Dockerfile to run all 6 TransMoney Spring Boot microservices
+# inside a single Hugging Face Docker Space (16 GB RAM free tier).
+# Copy/rename this file to `Dockerfile` at the root of your HF Space repo
+# (alongside the `backend/` folder or with build context set to `backend/`).
+
+FROM eclipse-temurin:25-jdk AS builder
+WORKDIR /build
+
+# Copy all 6 services
+COPY account-service ./account-service
+COPY api-gateway ./api-gateway
+COPY auth-service ./auth-service
+COPY fraud-detection-service ./fraud-detection-service
+COPY notification-service ./notification-service
+COPY transaction-service ./transaction-service
+
+# Build each service JAR (skipping tests for faster image builds)
+RUN for svc in auth-service account-service transaction-service fraud-detection-service notification-service api-gateway; do \
+      echo "=== Building $svc ===" && \
+      cd /build/$svc && \
+      sed -i 's/\r$//' mvnw && \
+      chmod +x mvnw && \
+      ./mvnw -B clean package -DskipTests; \
+    done
+
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+
+# Copy built JARs
+COPY --from=builder /build/auth-service/target/*.jar ./auth-service.jar
+COPY --from=builder /build/account-service/target/*.jar ./account-service.jar
+COPY --from=builder /build/transaction-service/target/*.jar ./transaction-service.jar
+COPY --from=builder /build/fraud-detection-service/target/*.jar ./fraud-detection-service.jar
+COPY --from=builder /build/notification-service/target/*.jar ./notification-service.jar
+COPY --from=builder /build/api-gateway/target/*.jar ./api-gateway.jar
+
+COPY start-all.sh ./start-all.sh
+RUN sed -i 's/\r$//' start-all.sh && chmod +x start-all.sh
+
+# Hugging Face Spaces expects port 7860
+ENV PORT=7860
+EXPOSE 7860
+
+CMD ["./start-all.sh"]

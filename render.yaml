@@ -1,0 +1,128 @@
+# Render.com Blueprint — 100% Free Tier (No Credit Card Required)
+# Deploy via: Render Dashboard -> New + -> Blueprint -> select this repo.
+
+envVarGroups:
+  - name: transmoney-shared
+    envVars:
+      - key: JWT_SECRET
+        sync: false
+      - key: GATEWAY_AUTH_TOKEN
+        sync: false
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      - key: SPRING_DATA_REDIS_URL
+        sync: false
+      - key: SPRING_KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: SPRING_KAFKA_PROPERTIES_SECURITY_PROTOCOL
+        value: SASL_SSL
+      - key: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
+        value: PLAIN
+      - key: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
+        sync: false
+      - key: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_TYPE
+        value: PEM
+      - key: SPRING_KAFKA_PROPERTIES_SSL_TRUSTSTORE_CERTIFICATES
+        sync: false
+
+services:
+  - type: web
+    name: transmoney-api-gateway
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    dockerBuildArgs:
+      SERVICE_NAME: api-gateway
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: transmoney-shared
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: AUTH_SERVICE_URL
+        sync: false
+      - key: ACCOUNT_SERVICE_URL
+        sync: false
+      - key: TRANSACTION_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: transmoney-auth-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    dockerBuildArgs:
+      SERVICE_NAME: auth-service
+    envVars:
+      - fromGroup: transmoney-shared
+      - key: AUTH_DB_URL
+        sync: false
+      - key: AUTH_DB_USERNAME
+        sync: false
+      - key: AUTH_DB_PASSWORD
+        sync: false
+
+  - type: web
+    name: transmoney-account-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    dockerBuildArgs:
+      SERVICE_NAME: account-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: transmoney-shared
+      - key: ACCOUNT_DB_URL
+        sync: false
+      - key: ACCOUNT_DB_USERNAME
+        sync: false
+      - key: ACCOUNT_DB_PASSWORD
+        sync: false
+
+  - type: web
+    name: transmoney-transaction-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    dockerBuildArgs:
+      SERVICE_NAME: transaction-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: transmoney-shared
+      - key: TRANSACTION_DB_URL
+        sync: false
+      - key: TRANSACTION_DB_USERNAME
+        sync: false
+      - key: TRANSACTION_DB_PASSWORD
+        sync: false
+      - key: ACCOUNT_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: transmoney-fraud-detection-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    dockerBuildArgs:
+      SERVICE_NAME: fraud-detection-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: transmoney-shared
+      - key: ACCOUNT_SERVICE_URL
+        sync: false
+
+  - type: web
+    name: transmoney-notification-service
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile.render
+    dockerContext: ./backend
+    dockerBuildArgs:
+      SERVICE_NAME: notification-service
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: transmoney-shared

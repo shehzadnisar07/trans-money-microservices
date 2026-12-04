@@ -38,11 +38,11 @@ spring:
                 headers: false
 
 server:
-  port: 8084
+  port: ${PORT:8084}
 
 account:
   service:
-    url: http://localhost:8081
+    url: ${ACCOUNT_SERVICE_URL:http://localhost:8081}
 
 fraud:
   max-transaction-per-minute: 5
