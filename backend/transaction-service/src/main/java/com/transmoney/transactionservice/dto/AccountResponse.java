@@ -6,5 +6,6 @@ import lombok.Data;
 public class AccountResponse {
 
     private String accountNumber;
+    private String accountHolderName;
     private String email;
 }

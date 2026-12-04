@@ -35,7 +35,8 @@ public class SecurityConfig {
                                 "/api/v1/accounts/*/credit",
                                 "/api/v1/accounts/*/deduct",
                                 "/api/v1/accounts/*/block",
-                                "/api/v1/accounts/*/balance"
+                                "/api/v1/accounts/*/balance",
+                                "/api/v1/accounts/*/summary"
                         ).hasRole("INTERNAL_SERVICE")
                         .requestMatchers("/api/v1/accounts/**").hasRole("USER")
                         .anyRequest().authenticated()

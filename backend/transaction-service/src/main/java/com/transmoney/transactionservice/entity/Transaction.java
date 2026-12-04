@@ -27,8 +27,12 @@ public class Transaction {
     @Column(nullable = false)
     private String senderAccountNumber;
 
+    private String senderName;
+
     @Column(nullable = false)
     private String receiverAccountNumber;
+
+    private String receiverName;
 
     @Column(nullable = false,precision = 15, scale = 2)
     private BigDecimal amount;

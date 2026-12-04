@@ -65,6 +65,11 @@ public class AccountController {
                 .body(accountService.getBalance(accountNumber));
     }
 
+    @GetMapping("/{accountNumber}/summary")
+    public ResponseEntity<AccountResponse> getAccountSummary(@PathVariable String accountNumber) {
+        return ResponseEntity.ok(accountService.getAccount(accountNumber));
+    }
+
     @PutMapping("/{accountNumber}/block")
     public ResponseEntity<String> blockAccount(@PathVariable String accountNumber) {
         accountService.blockAccount(accountNumber);

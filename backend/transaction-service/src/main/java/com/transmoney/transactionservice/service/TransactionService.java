@@ -163,9 +163,21 @@ public class TransactionService {
             throw new AccessDeniedException("Access denied");
         }
 
+        String receiverName = null;
+        try {
+            AccountResponse receiverAccount = accountServiceClient.getAccountSummary(req.getReceiverAccountNumber());
+            if (receiverAccount != null) {
+                receiverName = receiverAccount.getAccountHolderName();
+            }
+        } catch (Exception e) {
+            log.warn("Could not retrieve receiver name for account: {}", req.getReceiverAccountNumber());
+        }
+
         Transaction transaction = new Transaction();
         transaction.setSenderAccountNumber(req.getSenderAccountNumber());
+        transaction.setSenderName(senderAccount.getAccountHolderName());
         transaction.setReceiverAccountNumber(req.getReceiverAccountNumber());
+        transaction.setReceiverName(receiverName);
         transaction.setAmount(req.getAmount());
         transaction.setType(TransactionType.TRANSFER);
         transaction.setStatus(TransactionStatus.PROCESSING);
@@ -204,7 +216,9 @@ public class TransactionService {
         TransactionResponse response = new TransactionResponse();
         response.setId(savedTransaction.getId());
         response.setSenderAccountNumber(savedTransaction.getSenderAccountNumber());
+        response.setSenderName(savedTransaction.getSenderName());
         response.setReceiverAccountNumber(savedTransaction.getReceiverAccountNumber());
+        response.setReceiverName(savedTransaction.getReceiverName());
         response.setAmount(savedTransaction.getAmount());
         response.setType(savedTransaction.getType());
         response.setStatus(savedTransaction.getStatus());
